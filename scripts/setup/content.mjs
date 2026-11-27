@@ -155,7 +155,7 @@ export async function applyContent(root, answers, photos, state = {}) {
     };
   memorial =
     memorial.slice(0, start) +
-    `export const familyPhotos: string[] = ${literal(photoPaths)};\nconst bundledImages = new Set<string>(familyPhotos);\nconst bundledVideos = new Set<string>();\nexport function photoCaption(source: string) { return mediaMetadata[source]?.caption || "A moment to remember"; }\nexport const initialMemorial: Memorial = ${literal(profile)};\n` +
+    `export const familyPhotos: string[] = ${literal(photoPaths)};\nconst bundledImages = new Set<string>(familyPhotos);\nconst bundledVideos = new Set<string>();\nexport function photoCaption(source: string) { return mediaMetadata[source]?.caption || "רגע לזכור"; }\nexport const initialMemorial: Memorial = ${literal(profile)};\n` +
     memorial.slice(end);
   const wallSettings = (
     await readFile(path.join(root, "src/wallSettings.ts"), "utf8")
@@ -175,13 +175,13 @@ export async function applyContent(root, answers, photos, state = {}) {
           "'": "&#39;",
         })[c],
     );
-  const title = escaped(answers.name + " — Forever loved");
+  const title = escaped("לזכר " + answers.name);
   const origin = state.hostname ? `https://${state.hostname}` : "";
-  const index = `<!doctype html>\n<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#f5f0e6"/><title>${title}</title><meta name="description" content="Photographs and memories, shared with love."/><meta property="og:title" content="${title}"/><meta property="og:type" content="website"/>${origin ? `<meta property="og:url" content="${origin}/"/>` : ""}${origin && header ? `<meta property="og:image" content="${origin}${header.src}"/>` : ""}</head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n`;
+  const index = `<!doctype html>\n<html lang="he" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#f5f0e6"/><title>${title}</title><meta name="description" content="תמונות וזיכרונות שנאספו באהבה."/><meta property="og:title" content="${title}"/><meta property="og:locale" content="he_IL"/><meta property="og:type" content="website"/>${origin ? `<meta property="og:url" content="${origin}/"/>` : ""}${origin && header ? `<meta property="og:image" content="${origin}${header.src}"/>` : ""}</head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n`;
   const files = {
     "src/memorial.ts": memorial,
     "src/photoWallData.ts": data,
-    "src/sitePolicy.ts": `export const privacyEmail = ${literal(answers.privacyEmail)};\nexport const policyUpdated = ${literal(new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date()))};\n`,
+    "src/sitePolicy.ts": `export const privacyEmail = ${literal(answers.privacyEmail)};\nexport const policyUpdated = ${literal(new Intl.DateTimeFormat("he-IL", { dateStyle: "long", timeZone: "UTC" }).format(new Date()))};\n`,
     "src/wallSettings.ts": wallSettings,
     "index.html": index,
   };

@@ -38,14 +38,14 @@ export async function notesResponse(request: Request, env: NoteEnv): Promise<Res
     if (url.pathname === "/api/wall" && request.method === "GET") return json({ items: publicCurated(await curatedWall(env)) });
     if (photoMatch) return await photographResponse(request, env, photoMatch[1]);
     if (url.pathname === "/api/catalog" && request.method === "GET") return json(await memoryCatalog(env));
-    if (url.pathname !== "/api/notes") return invalid("Not found.", 404);
+    if (url.pathname !== "/api/notes") return invalid("הפריט לא נמצא.", 404);
     if (request.method === "GET") {
       const page = Number(url.searchParams.get("page") || "0"), kind = url.searchParams.get("kind") || "all";
       const persons = selections(url, "person"), locations = selections(url, "place");
-      if (!Number.isSafeInteger(page) || page < 0 || page > 10000 || !["all", "note", "photo", "video"].includes(kind) || !persons || !locations) return invalid("Invalid selection.");
+      if (!Number.isSafeInteger(page) || page < 0 || page > 10000 || !["all", "note", "photo", "video"].includes(kind) || !persons || !locations) return invalid("הבחירה אינה תקינה.");
       const year = url.searchParams.get("year") || "";
       const bounds = filterBounds({ year: year === "unknown" ? "" : year, from: url.searchParams.get("from") || "", to: url.searchParams.get("to") || "" });
-      if (!bounds || bounds.from.startsWith("0000") || bounds.to.startsWith("9999")) return invalid("Invalid date range.");
+      if (!bounds || bounds.from.startsWith("0000") || bounds.to.startsWith("9999")) return invalid("טווח התאריכים אינו תקין.");
       const conditions = ["hidden=0", "status='approved'"]; const params: (string | number)[] = [];
       const bind = (value: string | number) => { params.push(value); return `?${params.length}`; };
       if (kind === "photo") conditions.push("photo_json IS NOT NULL");
@@ -61,40 +61,40 @@ export async function notesResponse(request: Request, env: NoteEnv): Promise<Res
       const rows = await env.NOTES.prepare(`SELECT id,name,COALESCE(memory_text,body) AS body,created_at AS createdAt,photo_json FROM wall_notes WHERE ${conditions.join(" AND ")} ORDER BY created_at DESC,id DESC LIMIT 31 OFFSET ${bind(page * 30)}`).bind(...params).all<{ id: string; name: string; body: string; createdAt: string; photo_json: string | null }>();
       return json({ notes: rows.results.slice(0, 30).map(({ photo_json, ...note }) => ({ ...note, pinned: false, ...(photo_json ? { photo: publicPhoto(readStoredPhoto(photo_json), note.id) } : {}) })), hasMore: rows.results.length > 30 });
     }
-    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "GET, POST" });
-    if (request.headers.get("Origin") !== url.origin || request.headers.get("Sec-Fetch-Site") === "cross-site") return invalid("Please post from this website.", 403);
-    if (!runtimeFeatures(env).shareMemory) return invalid("Visitor memories are not enabled on this wall yet.", 503);
+    if (request.method !== "POST") return json({ error: "הפעולה הזו אינה נתמכת." }, 405, { Allow: "GET, POST" });
+    if (request.headers.get("Origin") !== url.origin || request.headers.get("Sec-Fetch-Site") === "cross-site") return invalid("יש לשלוח את הזיכרון דרך הלוח.", 403);
+    if (!runtimeFeatures(env).shareMemory) return invalid("עדיין אי אפשר לשתף זיכרונות בלוח הזה.", 503);
     const type = request.headers.get("Content-Type") || "", multipart = type.startsWith("multipart/form-data;");
-    if (!multipart && type.split(";")[0].trim() !== "application/json") return invalid("Please use the memory form.", 415);
-    if (multipart && !runtimeFeatures(env).photoUploads) return invalid("This wall currently accepts written memories only.");
+    if (!multipart && type.split(";")[0].trim() !== "application/json") return invalid("יש להשתמש בטופס שיתוף הזיכרון.", 415);
+    if (multipart && !runtimeFeatures(env).photoUploads) return invalid("כרגע אפשר לשתף בלוח זיכרונות כתובים בלבד.");
     const limit = multipart ? maxPhotoBytes + 32768 : 8192;
-    if (Number(request.headers.get("Content-Length")) > limit) return invalid("Choose one photograph up to 10 MB.", 413);
+    if (Number(request.headers.get("Content-Length")) > limit) return invalid("אפשר לבחור תמונה אחת בגודל של עד 10 מ״ב.", 413);
     const { success } = await env.NOTE_LIMITER.limit({ key: `wall:${request.headers.get("CF-Connecting-IP") || "local"}` });
-    if (!success) return json({ error: "Please wait a minute before sharing another memory." }, 429, { "Retry-After": "60" });
+    if (!success) return json({ error: "אפשר לשתף זיכרון נוסף בעוד דקה." }, 429, { "Retry-After": "60" });
     let input: Record<string, unknown>; let file: File | undefined;
     try {
       const bytes = await boundedBytes(request, limit);
       if (multipart) {
         const form = await new Response(bytes, { headers: { "Content-Type": type } }).formData();
         const files = [...form.values()].filter(v => typeof v !== "string");
-        if (files.length > 1 || files.length && form.get("photo") !== files[0]) return invalid("Please attach only one photograph.");
+        if (files.length > 1 || files.length && form.get("photo") !== files[0]) return invalid("נא לצרף תמונה אחת בלבד.");
         const memory = form.get("memory");
-        if (typeof memory !== "string" || memory.length > 8192) return invalid("Please check your memory.");
+        if (typeof memory !== "string" || memory.length > 8192) return invalid("נא לבדוק את הזיכרון לפני השליחה.");
         file = files[0]; input = JSON.parse(memory);
       } else input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-    } catch (error) { return invalid(error instanceof Error && error.message === "large" ? "Your submission is too large." : "Please check your memory.", error instanceof Error && error.message === "large" ? 413 : 400); }
+    } catch (error) { return invalid(error instanceof Error && error.message === "large" ? "התוכן שנשלח גדול מדי." : "נא לבדוק את הזיכרון לפני השליחה.", error instanceof Error && error.message === "large" ? 413 : 400); }
     const validated = validateNote(input, Boolean(file));
-    if (!validated) return invalid("Please add your name (up to 80 characters), and a memory or one photograph.");
-    if (input.consent !== true || input.policyVersion !== memoryPolicyVersion) return invalid("Please confirm that you have permission to share this memory.");
+    if (!validated) return invalid("נא להזין שם באורך של עד 80 תווים ולצרף זיכרון או תמונה אחת.");
+    if (input.consent !== true || input.policyVersion !== memoryPolicyVersion) return invalid("נא לאשר שיש לכם רשות לשתף את הזיכרון.");
     const email = typeof input.email === "string" ? input.email.trim() : "";
-    if (email.length > 254 || email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return invalid("Please check your email address, or leave it blank.");
-    if (!await verifySubmission(input.token, request, env)) return invalid("Please complete the verification and try again.", 403);
+    if (email.length > 254 || email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return invalid("נא לבדוק את כתובת הדוא״ל או להשאיר אותה ריקה.");
+    if (!await verifySubmission(input.token, request, env)) return invalid("נא להשלים את האימות ולנסות שוב.", 403);
     const id = crypto.randomUUID(), now = new Date().toISOString(); let photo: StoredPhoto | undefined;
     if (file) {
       const details = await validatePhotoDraft(input.photo, await memoryCatalog(env));
-      if (!details) return invalid("Please check the photo details. Dates can be a year, YYYY-MM, or YYYY-MM-DD.");
+      if (!details) return invalid("נא לבדוק את פרטי התמונה. אפשר לציין שנה בלבד, שנה וחודש או תאריך מלא.");
       let cleaned;
-      try { cleaned = await cleanPhotograph(file, env); } catch { return invalid("This photo couldn’t be prepared. Choose a JPEG, PNG, WebP, or HEIC photo up to 10 MB and 40 megapixels."); }
+      try { cleaned = await cleanPhotograph(file, env); } catch { return invalid("לא הצלחנו לעבד את התמונה. נא לבחור תמונה בפורמט נתמך, עד 10 מ״ב ו־40 מגה־פיקסל."); }
       const key = `memories/${id}.jpg`;
       await env.MEMORY_PHOTOS.put(key, cleaned.bytes, { httpMetadata: { contentType: "image/jpeg" } });
       photo = { ...details, key, width: cleaned.width, height: cleaned.height };
@@ -108,6 +108,6 @@ export async function notesResponse(request: Request, env: NoteEnv): Promise<Res
     return json({ submitted: true, ...(env.FAMILY_EMAIL ? { notified } : {}) }, 202);
   } catch {
     console.error(JSON.stringify({ event: "wall_notes_unavailable" }));
-    return invalid("The wall is unavailable for a moment. Please try again.", 503);
+    return invalid("הלוח אינו זמין כרגע. אפשר לנסות שוב בעוד רגע.", 503);
   }
 }

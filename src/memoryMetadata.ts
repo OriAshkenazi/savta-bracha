@@ -27,9 +27,9 @@ export function dateBounds(date?: MemoryDate): { from: string; to: string } | nu
 export function formatMemoryDate(date?: MemoryDate): string {
   if (!dateBounds(date)) return "";
   const value = date!;
-  const prefix = value.approximate ? "Around " : "";
+  const prefix = value.approximate ? "סביב " : "";
   if (value.precision === "year") return prefix + value.value;
-  return prefix + new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", ...(value.precision === "day" ? { day: "numeric" as const } : {}), timeZone: "UTC" }).format(new Date(`${value.value}${value.precision === "month" ? "-15" : ""}T12:00:00Z`));
+  return prefix + new Intl.DateTimeFormat("he-IL", { year: "numeric", month: "long", ...(value.precision === "day" ? { day: "numeric" as const } : {}), timeZone: "UTC" }).format(new Date(`${value.value}${value.precision === "month" ? "-15" : ""}T12:00:00Z`));
 }
 function ageOn(day: string, birth: string) {
   return Number(day.slice(0, 4)) - Number(birth.slice(0, 4)) - (day.slice(5) < birth.slice(5) ? 1 : 0);
@@ -42,7 +42,7 @@ export function ageLabel(date: MemoryDate | undefined, birth: string, death = ""
   const to = death && bounds.to > death ? death : bounds.to;
   if (to < from) return "";
   const low = ageOn(from, birth), high = ageOn(to, birth);
-  return low === high ? `Age ${low}` : `Ages ${low}–${high}`;
+  return low === high ? `בגיל ${low}` : `בגילאי ${low}–${high}`;
 }
 export function filterBounds(filters: Pick<WallFilters, "year" | "from" | "to">): { from: string; to: string } | null {
   if ((filters.year && !/^\d{4}$/.test(filters.year)) || (filters.from && !validDay(filters.from)) || (filters.to && !validDay(filters.to))) return null;
@@ -74,7 +74,7 @@ export function ageRangeLabel(from: string, to: string, birth: string, death = "
   const end = death && to > death ? death : to;
   if (end < start) return "";
   const low = ageOn(start, birth), high = ageOn(end, birth);
-  return low === high ? `Age ${low}` : `Ages ${low}–${high}`;
+  return low === high ? `בגיל ${low}` : `בגילאי ${low}–${high}`;
 }
 export function mediaMatches(media: MediaMetadata, filters: WallFilters, places: Record<string, Place>): boolean {
   return (filters.kind === "all" || filters.kind === media.kind) && dateMatches(media.takenOn, filters) && (!filters.places.length || filters.places.some(place => placeMatches(media.placeId, place, places))) && (!filters.people.length || filters.people.some(person => media.peopleIds.includes(person)));

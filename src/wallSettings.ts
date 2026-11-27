@@ -1,5 +1,5 @@
 // Posting dates follow the memorial's home time zone, independently of a visitor's device.
-export const wallTimeZone = "America/New_York";
+export const wallTimeZone = "Asia/Jerusalem";
 export function postedDay(timestamp: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: wallTimeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(timestamp));
 }

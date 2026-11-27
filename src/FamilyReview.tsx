@@ -12,7 +12,7 @@ import { formatMemoryDate } from "./memoryMetadata";
 import "./photo-wall.css";
 import "./family-review.css";
 
-const labels: Record<ReviewStatus, string> = { pending: "Waiting", approved: "Published", declined: "Declined", hidden: "Hidden" };
+const labels: Record<ReviewStatus, string> = { pending: "ממתינים לאישור", approved: "פורסמו", declined: "נדחו", hidden: "הוסתרו" };
 export default function FamilyReview() {
   const [section, setSection] = useState<"submissions" | "originals">("submissions");
   const [status, setStatus] = useState<ReviewStatus>("pending");
@@ -30,8 +30,8 @@ export default function FamilyReview() {
     const controller = new AbortController(); setLoading(true); setError("");
     void (async () => {
       const response = await fetch(`/family/api/notes?status=${status}&page=${page}`, { signal: controller.signal, headers: { Accept: "application/json" } });
-      if (response.status === 401 || response.status === 403 || response.redirected) { setSignIn(true); throw new Error("Please sign in again to continue reviewing."); }
-      if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) throw new Error("The review queue couldn’t load. Please try again.");
+      if (response.status === 401 || response.status === 403 || response.redirected) { setSignIn(true); throw new Error("יש להתחבר מחדש כדי להמשיך."); }
+      if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) throw new Error("לא הצלחנו לטעון את רשימת הזיכרונות. אפשר לנסות שוב.");
       const result = await response.json() as { notes: ReviewNote[]; counts: Record<string, number>; reviewer: string; hasMore: boolean };
       if (controller.signal.aborted) return;
       setReviewer(result.reviewer); setNotes(result.notes); setCounts(result.counts); setHasMore(result.hasMore);
@@ -42,33 +42,33 @@ export default function FamilyReview() {
     if (busy) return; setBusy(note.id); setError(""); setNotice("");
     try {
       const response = await fetch(`/family/api/notes/${note.id}/review`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ action, version: note.version }) });
-      if (response.status === 401 || response.status === 403 || response.redirected) { setSignIn(true); throw new Error("Please sign in again to continue reviewing."); }
+      if (response.status === 401 || response.status === 403 || response.redirected) { setSignIn(true); throw new Error("יש להתחבר מחדש כדי להמשיך."); }
       const result = await response.json() as { error?: string };
-      if (!response.ok) { if (response.status === 409) setRevision(value => value + 1); throw new Error(result.error || "The review couldn’t be saved."); }
-      setNotice(action === "approve" ? "Memory published on the wall." : action === "hide" ? "Memory hidden from the wall." : "Memory declined. It will stay private.");
+      if (!response.ok) { if (response.status === 409) setRevision(value => value + 1); throw new Error(result.error || "לא הצלחנו לשמור את ההחלטה."); }
+      setNotice(action === "approve" ? "הזיכרון פורסם בלוח." : action === "hide" ? "הזיכרון הוסתר מהלוח." : "הזיכרון נדחה ויישאר פרטי.");
       setRevision(value => value + 1);
-    } catch (error) { setError(error instanceof Error ? error.message : "The review couldn’t be saved."); }
+    } catch (error) { setError(error instanceof Error ? error.message : "לא הצלחנו לשמור את ההחלטה."); }
     finally { setBusy(""); }
   }
-  const date = (value: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: wallTimeZone }).format(new Date(value));
+  const date = (value: string) => new Intl.DateTimeFormat("he-IL", { dateStyle: "medium", timeStyle: "short", timeZone: wallTimeZone }).format(new Date(value));
   return <main className="family-review">
-    <header><a className="review-wall-link" href="/">← Back to the wall</a><h1>{initialMemorial.name}</h1><p>Family wall management</p><div className="review-session">{reviewer && <span>Signed in as {reviewer}</span>}<a href="/cdn-cgi/access/logout">Sign out</a></div></header>
-    <nav className="review-sections" aria-label="Manage wall content"><button aria-pressed={section === "submissions"} onClick={() => setSection("submissions")}>Visitor memories</button><button aria-pressed={section === "originals"} onClick={() => setSection("originals")}>Original wall</button></nav>
+    <header><a className="review-wall-link" href="/">→ חזרה ללוח</a><h1 dir="auto">{initialMemorial.name}</h1><p>ניהול לוח הזיכרונות</p><div className="review-session">{reviewer && <span>חיבור באמצעות <bdi dir="ltr">{reviewer}</bdi></span>}<a href="/cdn-cgi/access/logout">התנתקות</a></div></header>
+    <nav className="review-sections" aria-label="ניהול תוכן הלוח"><button aria-pressed={section === "submissions"} onClick={() => setSection("submissions")}>זיכרונות מהמבקרים</button><button aria-pressed={section === "originals"} onClick={() => setSection("originals")}>תוכן מקורי</button></nav>
     {section === "originals" ? <OriginalWallReview catalog={catalog} /> : <>
-    <nav className="review-tabs" aria-label="Review status">{(Object.keys(labels) as ReviewStatus[]).map(value => <button key={value} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(0); setNotes([]); setNotice(""); setHistoryId(""); }}>{labels[value]} <span>{counts[value] || 0}</span></button>)}</nav>
-    {status === "declined" && <p className="review-retention">Declined memories stay private and are kept for at least 60 days so accidental decisions can be reversed. Choose Publish to restore one. Nothing is deleted automatically.</p>}
+    <nav className="review-tabs" aria-label="מצב הטיפול">{(Object.keys(labels) as ReviewStatus[]).map(value => <button key={value} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(0); setNotes([]); setNotice(""); setHistoryId(""); }}>{labels[value]} <span>{counts[value] || 0}</span></button>)}</nav>
+    {status === "declined" && <p className="review-retention">זיכרונות שנדחו נשארים פרטיים ונשמרים לפחות 60 יום כדי שניתן יהיה לבטל החלטה. בחירה בפרסום תחזיר את הזיכרון ללוח. המחיקה מתבצעת באופן ידני בלבד.</p>}
     {notice && <p className="review-notice" role="status">{notice}</p>}
-    {error && <div className="review-error" role="alert"><p>{error}</p>{signIn ? <a href="/family">Sign in again</a> : <button onClick={() => setRevision(value => value + 1)}>Try again</button>}</div>}
-    {loading ? <p role="status">Loading memories…</p> : !error && notes.length === 0 ? <p className="review-empty">{status === "pending" ? "No memories are waiting for approval." : `No ${labels[status].toLowerCase()} memories.`}</p> : <section className="review-list" aria-label={`${labels[status]} memories`}>{notes.map(note => <article key={note.id}>
-      {note.photo && <div className="review-photograph"><img src={note.photo.src} alt={note.photo.caption || "Submitted photograph"} width={note.photo.width} height={note.photo.height} loading="lazy" /><p>{[note.photo.people.map(person => person.label).join(", ") || note.photo.caption, formatMemoryDate(note.photo.takenOn), note.photo.place?.label].filter(Boolean).join(" · ")}</p>{note.photo.dateEvidence && <p className="photo-field-hint">Photo file date: {formatMemoryDate(rememberedDate(note.photo.dateEvidence.cameraDate || "", "camera")) || "Not found"}. Entered date: {formatMemoryDate(rememberedDate(note.photo.dateEvidence.enteredDate || "", "family")) || "Not provided"}. Contributor chose: {note.photo.dateEvidence.selected === "camera" ? "photo file date" : note.photo.dateEvidence.selected === "entered" ? "entered date" : "unknown"}.</p>}</div>}
-      {note.body && <p className="review-message">{note.body}</p>}<p className="review-author">— {note.name}</p><p className="review-date">Submitted {date(note.createdAt)}</p>
-      {note.email && <p className="review-date">Private contact: <a href={`mailto:${encodeURIComponent(note.email)}`}>{note.email}</a></p>}
-      {note.reviewedAt && <p className="review-date">Last reviewed by {note.reviewedBy} · {date(note.reviewedAt)}</p>}
-      <MemoryEditor key={`editor-${note.id}-${note.version}`} id={note.id} scope="submission" version={note.version} name={note.name} body={note.body} photo={note.photo} catalog={catalog} saved={() => { setNotice("Changes saved."); setRevision(value => value + 1); }} />
-      <details className="review-history" open={historyId === note.id} onToggle={event => { const open = event.currentTarget.open; setHistoryId(value => open ? note.id : value === note.id ? "" : value); }}><summary>Review history</summary>{historyId === note.id && <ReviewHistory key={`${note.id}-${note.version}`} id={note.id} version={note.version} saved={() => { setNotice("Previous details restored."); setRevision(value => value + 1); }} />}</details>
-      <div className="review-actions">{note.status !== "approved" && <button className="review-approve" disabled={!!busy} onClick={() => void review(note, "approve")}>{busy === note.id ? "Saving…" : note.status === "pending" ? "Approve" : "Publish"}</button>}{note.status === "pending" && <button disabled={!!busy} onClick={() => void review(note, "decline")}>Decline</button>}{note.status === "approved" && <button disabled={!!busy} onClick={() => void review(note, "hide")}>{busy === note.id ? "Saving…" : "Hide from wall"}</button>}</div>
+    {error && <div className="review-error" role="alert"><p>{error}</p>{signIn ? <a href="/family">התחברות מחדש</a> : <button onClick={() => setRevision(value => value + 1)}>ניסיון נוסף</button>}</div>}
+    {loading ? <p role="status">הזיכרונות נטענים…</p> : !error && notes.length === 0 ? <p className="review-empty">{status === "pending" ? "אין זיכרונות שממתינים לאישור." : "אין זיכרונות במצב הזה."}</p> : <section className="review-list" aria-label={`זיכרונות: ${labels[status]}`}>{notes.map(note => <article key={note.id}>
+      {note.photo && <div className="review-photograph"><img src={note.photo.src} alt={note.photo.caption || "התמונה שנשלחה"} width={note.photo.width} height={note.photo.height} loading="lazy" /><p>{[note.photo.people.map(person => person.label).join(", ") || note.photo.caption, formatMemoryDate(note.photo.takenOn), note.photo.place?.label].filter(Boolean).join(" · ")}</p>{note.photo.dateEvidence && <p className="photo-field-hint">התאריך מקובץ התמונה: {formatMemoryDate(rememberedDate(note.photo.dateEvidence.cameraDate || "", "camera")) || "לא נמצא"}. התאריך שהוזן: {formatMemoryDate(rememberedDate(note.photo.dateEvidence.enteredDate || "", "family")) || "לא נמסר"}. התאריך שנבחר: {note.photo.dateEvidence.selected === "camera" ? "התאריך מקובץ התמונה" : note.photo.dateEvidence.selected === "entered" ? "התאריך שהוזן" : "לא ידוע"}.</p>}</div>}
+      {note.body && <p className="review-message" dir="auto">{note.body}</p>}<p className="review-author"><bdi>{note.name}</bdi></p><p className="review-date">נשלח {date(note.createdAt)}</p>
+      {note.email && <p className="review-date">דוא״ל פרטי ליצירת קשר: <a href={`mailto:${encodeURIComponent(note.email)}`}><bdi dir="ltr">{note.email}</bdi></a></p>}
+      {note.reviewedAt && <p className="review-date">הטיפול האחרון בידי <bdi dir="ltr">{note.reviewedBy}</bdi> ·  {date(note.reviewedAt)}</p>}
+      <MemoryEditor key={`editor-${note.id}-${note.version}`} id={note.id} scope="submission" version={note.version} name={note.name} body={note.body} photo={note.photo} catalog={catalog} saved={() => { setNotice("השינויים נשמרו."); setRevision(value => value + 1); }} />
+      <details className="review-history" open={historyId === note.id} onToggle={event => { const open = event.currentTarget.open; setHistoryId(value => open ? note.id : value === note.id ? "" : value); }}><summary>היסטוריית טיפול</summary>{historyId === note.id && <ReviewHistory key={`${note.id}-${note.version}`} id={note.id} version={note.version} saved={() => { setNotice("הפרטים הקודמים שוחזרו."); setRevision(value => value + 1); }} />}</details>
+      <div className="review-actions">{note.status !== "approved" && <button className="review-approve" disabled={!!busy} onClick={() => void review(note, "approve")}>{busy === note.id ? "בשמירה…" : note.status === "pending" ? "אישור" : "פרסום"}</button>}{note.status === "pending" && <button disabled={!!busy} onClick={() => void review(note, "decline")}>דחייה</button>}{note.status === "approved" && <button disabled={!!busy} onClick={() => void review(note, "hide")}>{busy === note.id ? "בשמירה…" : "הסתרה מהלוח"}</button>}</div>
     </article>)}</section>}
-    <div className="review-pagination">{page > 0 && <button disabled={loading || !!busy} onClick={() => setPage(value => value - 1)}>Previous page</button>}{hasMore && <button disabled={loading || !!busy} onClick={() => setPage(value => value + 1)}>Next page</button>}<button disabled={loading || !!busy} onClick={() => setRevision(value => value + 1)}>Refresh</button></div>
+    <div className="review-pagination">{page > 0 && <button disabled={loading || !!busy} onClick={() => setPage(value => value - 1)}>העמוד הקודם</button>}{hasMore && <button disabled={loading || !!busy} onClick={() => setPage(value => value + 1)}>העמוד הבא</button>}<button disabled={loading || !!busy} onClick={() => setRevision(value => value + 1)}>רענון</button></div>
     </>}
     <SiteFooter />
   </main>;

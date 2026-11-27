@@ -4,67 +4,67 @@ import { headerPhotograph } from "./photoWallData";
 import { policyUpdated, privacyEmail } from "./sitePolicy";
 import SiteFooter from "./SiteFooter";
 
-const Contact = () => <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>;
+const Contact = () => <a href={`mailto:${privacyEmail}`}><bdi dir="ltr">{privacyEmail}</bdi></a>;
 export default function SitePages({ page }: { page: "privacy" | "terms" | "login" }) {
-  const title = page === "privacy" ? "Privacy Policy" : page === "terms" ? "Terms of Use" : "Family sign in";
+  const title = page === "privacy" ? "מדיניות הפרטיות" : page === "terms" ? "תנאי השימוש" : "כניסה למשפחה";
   useEffect(() => {
     const previous = document.title; document.title = `${title} · ${initialMemorial.name}`;
     return () => { document.title = previous; };
   }, [title]);
   return <main className={`site-page${page === "login" ? " family-login" : ""}`}>
-    <a className="page-back" href="/">← Back to the wall</a>
+    <a className="page-back" href="/">→ חזרה ללוח</a>
     {page === "login" ? <section className="login-paper">
       {headerPhotograph && <img className="login-portrait" src={headerPhotograph.src} alt={headerPhotograph.title} />}
-      <p className="page-memorial-name">{initialMemorial.name}</p><h1>{title}</h1>
-      <p>A private space for the family to review the memories shared on the wall.</p>
-      <a className="family-login-button" href="/family">Continue with email</a>
-      <p className="login-detail">Use an invited family email. Cloudflare will send you a one-time sign-in code.</p>
-      <p className="login-detail">You don’t need to sign in to view the wall or share a memory.</p>
+      <p className="page-memorial-name" dir="auto">{initialMemorial.name}</p><h1>{title}</h1>
+      <p>מרחב פרטי למשפחה לעיון בזיכרונות שנשלחו ללוח.</p>
+      <a className="family-login-button" href="/family">המשך עם דוא״ל</a>
+      <p className="login-detail">השתמשו בכתובת הדוא״ל שקיבלה הזמנה. קוד כניסה חד־פעמי יישלח דרך <bdi dir="ltr" lang="en">Cloudflare</bdi>.</p>
+      <p className="login-detail">אפשר לצפות בלוח ולשתף זיכרון ללא התחברות.</p>
     </section> : <article className="policy-paper">
-      <p className="page-memorial-name">{initialMemorial.name}</p><h1>{title}</h1>
-      <p className="policy-updated">Last updated {policyUpdated}</p>
+      <p className="page-memorial-name" dir="auto">{initialMemorial.name}</p><h1>{title}</h1>
+      <p className="policy-updated">עודכן לאחרונה ב־{policyUpdated}</p>
       {page === "privacy" ? <>
-        <p>This memorial is cared for by {initialMemorial.name}’s family. This policy explains how we handle information when you visit, share a memory, or contact us. For questions or removal requests, email <Contact />.</p>
-        <h2>What we collect</h2>
-        <p>When you share a memory, we store the name you enter, your message, its submission date and time, and its review status. A visitor account or email address is not required. Please leave out addresses, phone numbers, medical details, and other sensitive information about yourself or others.</p>
-        <p>Where photo sharing is enabled, you may attach one photograph and add its date, people, and optional city, state or region, and country. People’s names appear on the front; an optional note appears on the back. We also record your permission acknowledgment, its time, and the policy version. An optional contact email is kept private for family follow-up and is never displayed with your memory.</p>
-        <p>The form reads a camera date from your photo on your device when available. You choose whether to use that date, a date you enter, or an unknown date. The two candidate dates and your choice are kept privately for family review; only the approved date is published. We do not use embedded GPS to fill in locations. Uploaded photos are checked and converted to a display copy, with EXIF, XMP, IPTC, and comment metadata removed before storage. The original uploaded file is not kept.</p>
-        <p>For family reviewers, we process the authorized sign-in email and record who approved, declined, hid, or republished each memory, with the time and status change. If you contact us, we receive your email address, message, and any information you choose to include.</p>
-        <h2>What becomes public</h2>
-        <p>Submissions are private until a family reviewer approves them. If approved, your message, the name you entered, and its posting date appear publicly on the wall. Public content can be copied, shared, or indexed by search engines. Reviewers’ sign-in emails and the decision history are not published. Declined and hidden memories do not appear on the public wall.</p>
-        <p>Approved photographs and their captions, dates, people, and locations also become public. Pending, declined, and hidden images remain in private storage; their image links are not publicly accessible. The family may correct photo details before approval, and those corrections are recorded privately.</p>
-        <h2>How we use and share information</h2>
-        <p>We use information to maintain this memorial, review submissions, prevent abuse, preserve a record of family decisions, and respond to requests. We do not sell personal information or use submissions for advertising. Authorized family reviewers and site administrators can access private submissions and review records.</p>
-        <p>Cloudflare provides hosting, database storage, security, Turnstile bot checks, and family sign-in. Optional image and email services are used only when enabled by the memorial’s operator. These services process normal connection and security information, which can include IP addresses, browser information, request times, and verification signals. The memorial’s submission database does not store visitor IP addresses. Privacy emails are handled by the family’s mailbox provider. If review-notification emails are enabled, they contain a link to the private review area, without your message or photograph attached. Service providers may process information in the United States and other countries.</p>
-        <h2>Cookies and browser storage</h2>
-        <p>Cloudflare may use necessary security or sign-in cookies. We have not added advertising trackers or an application analytics service. Turnstile runs when you open the memory form. The optional drafting studio saves its drafts in your browser’s local storage; clearing that storage removes those drafts.</p>
-        <p>Read <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare’s Privacy Policy</a> and <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Turnstile Privacy Addendum</a> for details about their services.</p>
-        <h2>How long we keep information</h2>
-        <p>Approved memories are kept as part of the memorial unless removed. Pending memories are kept while the family reviews them. Declined memories stay private and are normally kept for at least 60 days after the decision so accidental declines can be reversed. Hidden memories and review records are retained privately for moderation and recovery. There is currently no automatic deletion; the family can arrange removal when information is no longer needed. A verified privacy removal request may be handled sooner.</p>
-        <p>Attached photographs follow the same retention and recovery process as their memories. Optional contact emails are retained privately with the submission until removed by the family or in response to an applicable privacy request.</p>
-        <p>Technical and security logs follow the service providers’ retention settings. Removing something from the wall cannot remove copies another person or search engine has already made.</p>
-        <h2>Your choices and requests</h2>
-        <p>You may browse without posting. To request access to, correction of, or removal of information about you, contact <Contact /> with enough detail to identify the item. We may ask for limited information to confirm the request relates to you. Depending on where you live, you may have additional privacy rights. We will consider requests under applicable law.</p>
-        <h2>Children and safety</h2>
-        <p>The memorial is open to visitors, but the submission form is intended for people aged 13 and older. A parent or guardian should contact us about information submitted by a child under 13. Do not post private information about children or other people without appropriate permission.</p>
-        <h2>Security and policy updates</h2>
-        <p>We use encrypted connections, restricted family access, bot checks, and approval before publication. No online service can guarantee complete security. We will post policy changes here and update the date above.</p>
+        <p>משפחת <bdi>{initialMemorial.name}</bdi> מטפלת בלוח הזיכרונות. מדיניות זו מסבירה כיצד אנחנו מטפלים במידע כשאתם מבקרים בלוח, שולחים זיכרון או יוצרים קשר. לשאלות או לבקשות הסרה אפשר לפנות לכתובת <Contact />.</p>
+        <h2>מה אנחנו אוספים</h2>
+        <p>כשאתם משתפים זיכרון, נשמרים השם שהזנתם, הטקסט, מועד השליחה ומצב הטיפול. אפשר לשלוח זיכרון ללא חשבון או כתובת דוא״ל. אנא הימנעו מהוספת כתובות, מספרי טלפון, מידע רפואי ופרטים רגישים עליכם או על אחרים.</p>
+        <p>כששיתוף תמונות זמין, אפשר לצרף תמונה אחת ולהוסיף תאריך, שמות ומיקום לפי בחירה: יישוב, אזור וארץ. השמות מופיעים בחזית, ואפשר להוסיף זיכרון בגב התמונה. אנחנו שומרים גם את אישור ההרשאה, מועד האישור וגרסת המדיניות. כתובת דוא״ל שתבחרו למסור תישאר פרטית לשימוש המשפחה ולא תופיע לצד הזיכרון.</p>
+        <p>הטופס קורא במכשיר שלכם את התאריך ששמרה המצלמה, אם הוא זמין. תוכלו לבחור בו, להזין תאריך אחר או לציין שהתאריך אינו ידוע. שני התאריכים שהוצעו והבחירה שלכם נשמרים לעיון המשפחה, ורק התאריך שאושר יוצג. נתוני מיקום מהמצלמה אינם משמשים למילוי המקום. התמונות נבדקות ומומרות לעותק תצוגה לפני השמירה, עם הסרה של נתוני <bdi dir="ltr">EXIF, XMP, IPTC</bdi> והערות. הקובץ המקורי שהועלה אינו נשמר.</p>
+        <p>לצורך ניהול הלוח, אנחנו מעבדים את כתובות הדוא״ל המורשות ומתעדים מי אישר, דחה, הסתיר או פרסם מחדש כל זיכרון, מתי ומה השתנה. אם תפנו אלינו, נקבל את כתובת הדוא״ל, ההודעה וכל פרט שתבחרו למסור.</p>
+        <h2>מה מתפרסם</h2>
+        <p>זיכרונות נשארים פרטיים עד לאישור המשפחה. עם האישור, הזיכרון, השם שהזנתם ותאריך הפרסום יופיעו בלוח. אפשר להעתיק ולשתף תוכן ציבורי, ומנועי חיפוש עשויים לכלול אותו בתוצאותיהם. כתובות הדוא״ל של בני המשפחה והיסטוריית ההחלטות נשארות פרטיות. זיכרונות שנדחו או הוסתרו אינם מופיעים בלוח.</p>
+        <p>תמונות שאושרו מתפרסמות יחד עם הכיתובים, התאריכים, השמות והמקומות. תמונות שממתינות לאישור, שנדחו או שהוסתרו נשארות באחסון פרטי, וגם הקישורים שלהן אינם זמינים לציבור. המשפחה יכולה לתקן פרטי תמונה לפני הפרסום, והשינויים מתועדים באופן פרטי.</p>
+        <h2>שימוש במידע ושיתופו</h2>
+        <p>אנחנו משתמשים במידע לתחזוקת הלוח, לעיון בזיכרונות שנשלחו, למניעת שימוש לרעה, לתיעוד החלטות ולמענה לפניות. מידע אישי אינו נמכר וזיכרונות אינם משמשים לפרסום מסחרי. בני משפחה מורשים ומנהלי האתר יכולים לעיין בזיכרונות פרטיים ובתיעוד הטיפול בהם.</p>
+        <p><bdi dir="ltr" lang="en">Cloudflare</bdi> מספקת אירוח, אחסון נתונים, אבטחה, אימות מבקרים וכניסה למשפחה. שירותי תמונות ודוא״ל אופציונליים פועלים רק אם מנהלי הלוח הפעילו אותם. השירותים מעבדים נתוני חיבור ואבטחה, ובהם כתובות <bdi dir="ltr">IP</bdi>, פרטי דפדפן, מועדי בקשות ונתוני אימות. כתובות המבקרים אינן נשמרות במסד הנתונים של הזיכרונות. פניות פרטיות מטופלות בשירות הדוא״ל של המשפחה. אם מופעלות הודעות על זיכרונות חדשים, הן כוללות קישור למרחב הפרטי ללא הטקסט או התמונה. ספקי שירות עשויים לעבד מידע בארצות הברית ובמדינות נוספות.</p>
+        <h2>עוגיות ואחסון בדפדפן</h2>
+        <p>ייתכן ששירותי האירוח ישתמשו בעוגיות הנחוצות לאבטחה או להתחברות. האתר אינו כולל מעקב פרסומי או כלי ניתוח שימוש. אימות <bdi dir="ltr" lang="en">Turnstile</bdi> מתחיל עם פתיחת טופס השיתוף. עורך הטיוטות האופציונלי שומר את הטיוטות באחסון המקומי של הדפדפן. ניקוי האחסון מוחק אותן.</p>
+        <p>פרטים נוספים זמינים ב<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של <bdi dir="ltr" lang="en">Cloudflare</bdi></a> וב<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">נספח הפרטיות של <bdi dir="ltr" lang="en">Turnstile</bdi></a>.</p>
+        <h2>משך שמירת המידע</h2>
+        <p>זיכרונות שאושרו נשמרים בלוח עד להסרתם. זיכרונות שממתינים לאישור נשמרים במהלך הבדיקה. זיכרונות שנדחו נשארים פרטיים ונשמרים בדרך כלל לפחות 60 יום ממועד ההחלטה, כדי שניתן יהיה לבטל דחייה שגויה. זיכרונות מוסתרים ותיעוד הטיפול נשמרים באופן פרטי לצורך ניהול ושחזור. אין מחיקה אוטומטית. המשפחה יכולה לטפל בהסרת מידע שכבר אינו נחוץ. בקשת פרטיות מאומתת עשויה לקבל מענה מוקדם יותר.</p>
+        <p>התמונות המצורפות כפופות לאותו תהליך שמירה ושחזור. כתובות דוא״ל שנמסרו לבחירה נשמרות באופן פרטי עם הזיכרון, עד להסרתן בידי המשפחה או בעקבות בקשת פרטיות מתאימה.</p>
+        <p>יומני תפעול ואבטחה נשמרים בהתאם להגדרות של ספקי השירות. הסרה מהלוח אינה מסירה עותקים שאנשים אחרים או מנועי חיפוש כבר יצרו.</p>
+        <h2>בחירות ובקשות</h2>
+        <p>אפשר לעיין בלוח בלי לפרסם דבר. לבקשת גישה למידע עליכם, תיקונו או הסרתו, כתבו לכתובת <Contact /> וציינו פרטים שיעזרו לזהות אותו. ייתכן שנבקש מידע מוגבל כדי לאמת שהבקשה נוגעת אליכם. מקום מגוריכם עשוי להקנות לכם זכויות פרטיות נוספות. נבחן בקשות בהתאם לדין החל.</p>
+        <h2>ילדים ובטיחות</h2>
+        <p>הלוח פתוח למבקרים, וטופס השיתוף מיועד מגיל 13. הורה או אפוטרופוס מוזמן לפנות אלינו בנוגע למידע שנשלח בידי ילד מתחת לגיל 13. אנא הימנעו מפרסום מידע פרטי על ילדים או אחרים ללא הרשאה מתאימה.</p>
+        <h2>אבטחה ועדכוני מדיניות</h2>
+        <p>אנחנו משתמשים בחיבורים מוצפנים, בגישה מוגבלת למשפחה, באימות מבקרים ובאישור לפני פרסום. אף שירות מקוון אינו יכול להבטיח אבטחה מוחלטת. שינויים יפורסמו בעמוד זה ותאריך העדכון ישתנה בהתאם.</p>
       </> : <>
-        <p>This is a personal memorial cared for by {initialMemorial.name}’s family. Please use it with kindness and respect for the people whose lives and memories are shared here.</p>
-        <h2>Sharing a memory</h2>
-        <p>By sending a memory, you confirm that you are at least 13, that you have permission to share it, and that it does not violate another person’s privacy or rights. Share your own words and use a name you are comfortable making public. Do not impersonate someone else.</p>
-        <p>You may share words and, where photo sharing is enabled, one photograph with an optional note. For photographs, you must have the right to share the image and appropriate permission for the people pictured. Approved photos and their details will be visible publicly. The family may correct captions, dates, people, and locations before publication; your original submission and review record remain private.</p>
-        <p>Do not submit harassment, threats, hateful content, spam, advertising, unlawful material, sensitive personal information, or content you do not have the right to share. Do not attempt to bypass moderation, sign-in controls, or security checks.</p>
-        <h2>Family approval</h2>
-        <p>Every visitor submission requires family approval before it appears publicly. The family may decline or hide a memory, including after publication, and is not required to publish a submission. Declined memories remain private and recoverable for at least 60 days in the normal review process. There is currently no automatic deletion. The family keeps a private record of moderation decisions.</p>
-        <h2>Your words and permission to display them</h2>
-        <p>You retain any rights you have in your submission. You give the family permission to store, review, and, if approved, display it as part of this memorial and its normal sharing features. This permission is non-exclusive and royalty-free. You can request removal by emailing <Contact />. Public copies made by others may remain outside our control.</p>
-        <h2>Photographs and other content</h2>
-        <p>Photographs, videos, and personal tributes belong to their respective owners. Please ask permission before reusing them. Any open-source license for the website’s code does not grant rights to its family photographs or memorial content.</p>
-        <h2>Availability and responsibility</h2>
-        <p>We try to keep the memorial accurate and available, but memories are personal accounts and may contain mistakes. Features and availability may change. Please contact us about errors, privacy concerns, or content you believe infringes your rights. These terms do not limit rights or protections that applicable law does not allow us to limit.</p>
-        <h2>Privacy and changes</h2>
-        <p>Our <a href="/privacy">Privacy Policy</a> explains how information is handled. We may update these terms by posting a revised version and changing the date above. Questions can be sent to <Contact />.</p>
+        <p>זהו לוח זיכרונות אישי שהקימה משפחת <bdi>{initialMemorial.name}</bdi>. אנו מבקשים להשתמש בו ברגישות ובכבוד לאנשים שזיכרונותיהם מופיעים כאן.</p>
+        <h2>שיתוף זיכרון</h2>
+        <p>בשליחה אתם מאשרים שמלאו לכם 13, שיש לכם רשות לשתף את התוכן ושהוא מכבד את פרטיותם ואת זכויותיהם של אחרים. כתבו במילים שלכם והשתמשו בשם שתרצו שיוצג בפומבי. אין להתחזות לאדם אחר.</p>
+        <p>אפשר לשתף זיכרון כתוב. אם שיתוף תמונות זמין, אפשר לשתף תמונה אחת עם זיכרון לפי בחירה. תמונה דורשת זכות לשתף אותה והרשאה מתאימה מהמצולמים. תמונות שאושרו ופרטיהן יוצגו לציבור. המשפחה יכולה לתקן כיתובים, תאריכים, שמות ומקומות לפני הפרסום. ההגשה המקורית ותיעוד הטיפול נשארים פרטיים.</p>
+        <p>אין לשלוח הטרדות, איומים, תוכן שנאה, דואר זבל, פרסום, תוכן בלתי חוקי, מידע אישי רגיש או תוכן שאין לכם רשות לשתף. אין לעקוף את תהליך האישור, את הגישה למשפחה או את בדיקות האבטחה.</p>
+        <h2>אישור המשפחה</h2>
+        <p>כל זיכרון שנשלח דורש אישור של המשפחה לפני פרסומו. המשפחה רשאית לדחות זיכרון או להסתירו, גם לאחר הפרסום, והיא אינה מחויבת לפרסמו. בתהליך הטיפול הרגיל, זיכרונות שנדחו נשארים פרטיים וזמינים לשחזור למשך 60 יום לפחות. אין מחיקה אוטומטית. המשפחה שומרת תיעוד פרטי של ההחלטות.</p>
+        <h2>הזכויות שלכם והרשאת התצוגה</h2>
+        <p>הזכויות שיש לכם בתוכן ששיתפתם נשארות שלכם. אתם מתירים למשפחה לשמור את התוכן, לעיין בו, ואם אושר להציגו בלוח ובאפשרויות השיתוף הרגילות שלו. ההרשאה אינה בלעדית ואינה כרוכה בתמלוגים. אפשר לבקש הסרה בכתובת <Contact />. עותקים שאחרים יצרו עשויים להישאר מחוץ לשליטתנו.</p>
+        <h2>תצלומים ותכנים נוספים</h2>
+        <p>הזכויות בתמונות, בסרטונים ובזיכרונות שייכות לבעליהם. בקשו רשות לפני שימוש חוזר. רישיון הקוד הפתוח של האתר אינו מעניק זכויות בתמונות המשפחתיות או בתוכן הזיכרונות.</p>
+        <h2>זמינות ואחריות</h2>
+        <p>אנחנו משתדלים לשמור על לוח זמין ומדויק. זיכרונות הם עדויות אישיות וייתכנו בהם טעויות. תכונות האתר וזמינותו עשויות להשתנות. פנו אלינו בנוגע לטעויות, לפרטיות או לתוכן שלדעתכם פוגע בזכויותיכם. תנאים אלו אינם מגבילים זכויות או הגנות שאין להתנות עליהן לפי הדין החל.</p>
+        <h2>פרטיות ושינויים</h2>
+        <p><a href="/privacy">מדיניות הפרטיות</a> מסבירה איך מטופל המידע. אם נעדכן את התנאים, נפרסם כאן גרסה חדשה ונעדכן את התאריך לעיל. אפשר להפנות שאלות לכתובת <Contact />.</p>
       </>}
     </article>}
     <SiteFooter />

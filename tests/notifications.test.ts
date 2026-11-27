@@ -8,6 +8,7 @@ test("family notification goes only to configured reviewers and includes no cont
   assert.equal(result, true);
   const message = messages[0] as { bcc: string[]; text: string; html: string; attachments?: unknown };
   assert.deepEqual(message.bcc, ["reviewer1@example.test", "reviewer2@example.test"]);
+  assert.match(message.html, /<div lang="he" dir="rtl">/);
   assert.match(message.text, /https:\/\/example.com\/family/);
   assert.equal(message.attachments, undefined);
   assert.equal(message.text.includes("reviewer1@example.test"), false);

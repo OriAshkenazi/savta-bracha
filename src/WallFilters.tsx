@@ -29,37 +29,37 @@ export function WallFilters({ value, change, years, share, play, canPlay, allowS
   const toggle = (selected: string[], id: string) => selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id];
   return <>
     <details className="wall-menu" ref={menu}>
-      <summary ref={menuToggle} aria-label="Wall menu" title="Menu"><Menu size={24} strokeWidth={1.5} aria-hidden="true" />{active && <span className="filter-active-dot" aria-hidden="true" />}</summary>
-      <nav aria-label="Wall actions">
-        {allowSharing && <button onClick={() => { closeMenu(); share(); }}><MessageSquarePlus size={19} strokeWidth={1.5} aria-hidden="true" />Share a memory</button>}
-        <button onClick={() => { closeMenu(); play(); }} disabled={!canPlay} title={canPlay ? "Play the selected photos" : "Choose two or more photos for a slideshow"}><Play size={19} strokeWidth={1.5} aria-hidden="true" />Play slideshow</button>
-        <button aria-expanded={open} aria-controls="wall-filter-panel" onClick={() => { closeMenu(); setOpen(value => !value); }}><SlidersHorizontal size={19} strokeWidth={1.5} aria-hidden="true" />Filter wall</button>
+      <summary ref={menuToggle} aria-label="תפריט הלוח" title="תפריט"><Menu size={24} strokeWidth={1.5} aria-hidden="true" />{active && <span className="filter-active-dot" aria-hidden="true" />}</summary>
+      <nav aria-label="פעולות בלוח">
+        {allowSharing && <button onClick={() => { closeMenu(); share(); }}><MessageSquarePlus size={19} strokeWidth={1.5} aria-hidden="true" />שיתוף זיכרון</button>}
+        <button onClick={() => { closeMenu(); play(); }} disabled={!canPlay} title={canPlay ? "הפעלת מצגת מהתמונות שנבחרו" : "יש לבחור לפחות שתי תמונות למצגת"}><Play size={19} strokeWidth={1.5} aria-hidden="true" />הפעלת מצגת</button>
+        <button aria-expanded={open} aria-controls="wall-filter-panel" onClick={() => { closeMenu(); setOpen(value => !value); }}><SlidersHorizontal size={19} strokeWidth={1.5} aria-hidden="true" />סינון הלוח</button>
       </nav>
     </details>
     {open && <div className="wall-filter-panel" id="wall-filter-panel">
-      <div className="wall-kind-filters" role="group" aria-label="Content type">
-        {([['all', 'Everything'], ['photo', 'Photos'], ['video', 'Videos'], ['note', 'Notes']] as const).map(([kind, label]) => <button key={kind} aria-pressed={value.kind === kind} onClick={() => set({ kind })}>{label}</button>)}
-        <button className="wall-close-filters" onClick={() => { setOpen(false); menuToggle.current?.focus(); }} aria-label="Close filters"><X size={18} aria-hidden="true" /></button>
+      <div className="wall-kind-filters" role="group" aria-label="סוג תוכן">
+        {([['all', 'הכול'], ['photo', 'תמונות'], ['video', 'סרטונים'], ['note', 'זיכרונות כתובים']] as const).map(([kind, label]) => <button key={kind} aria-pressed={value.kind === kind} onClick={() => set({ kind })}>{label}</button>)}
+        <button className="wall-close-filters" onClick={() => { setOpen(false); menuToggle.current?.focus(); }} aria-label="סגירת הסינון"><X size={18} aria-hidden="true" /></button>
       </div>
       <fieldset className="wall-year-filter">
-        <legend>Years</legend>
-        <div className="wall-year-readout"><output>{start === end ? start : `${start}–${end}`}{age && <span> · {age}</span>}</output><button onClick={() => set({ year: "", from: "", to: "" })} disabled={!value.from && !value.to && !value.year}>All years</button></div>
-        <div className="wall-year-slider" style={{ "--year-start": `${(start - minimum) / span * 100}%`, "--year-end": `${(end - minimum) / span * 100}%` } as CSSProperties}>
+        <legend>שנים</legend>
+        <div className="wall-year-readout"><output><bdi dir="ltr">{start === end ? start : `${start}–${end}`}</bdi>{age && <span> · {age}</span>}</output><button onClick={() => set({ year: "", from: "", to: "" })} disabled={!value.from && !value.to && !value.year}>כל השנים</button></div>
+        <div className="wall-year-slider" dir="ltr" style={{ "--year-start": `${(start - minimum) / span * 100}%`, "--year-end": `${(end - minimum) / span * 100}%` } as CSSProperties}>
           <div className="wall-year-track" aria-hidden="true" />
-          <input className={start === maximum ? "year-lower at-end" : "year-lower"} type="range" min={minimum} max={maximum} step={1} value={start} aria-label="Start year" aria-valuetext={String(start)} onInput={event => setYears(Math.min(Number(event.currentTarget.value), end), end)} onChange={event => setYears(Math.min(Number(event.target.value), end), end)} />
-          <input className="year-upper" type="range" min={minimum} max={maximum} step={1} value={end} aria-label="End year" aria-valuetext={String(end)} onInput={event => setYears(start, Math.max(Number(event.currentTarget.value), start))} onChange={event => setYears(start, Math.max(Number(event.target.value), start))} />
+          <input className={start === maximum ? "year-lower at-end" : "year-lower"} type="range" min={minimum} max={maximum} step={1} value={start} aria-label="משנת" aria-valuetext={String(start)} onInput={event => setYears(Math.min(Number(event.currentTarget.value), end), end)} onChange={event => setYears(Math.min(Number(event.target.value), end), end)} />
+          <input className="year-upper" type="range" min={minimum} max={maximum} step={1} value={end} aria-label="עד שנת" aria-valuetext={String(end)} onInput={event => setYears(start, Math.max(Number(event.currentTarget.value), start))} onChange={event => setYears(start, Math.max(Number(event.target.value), start))} />
         </div>
-        <div className="wall-year-endpoints" aria-hidden="true"><span>{minimum}</span><span>{maximum}</span></div>
+        <div className="wall-year-endpoints" dir="ltr" aria-hidden="true"><span>{minimum}</span><span>{maximum}</span></div>
       </fieldset>
       <div className="wall-checkbox-groups">
-        <fieldset><legend>People</legend><div className="wall-checkbox-list">
-          {Object.values(people).sort((a, b) => a.name.localeCompare(b.name)).map(person => <label key={person.id}><input type="checkbox" checked={value.people.includes(person.id)} onChange={() => set({ people: toggle(value.people, person.id) })} /><span>{person.relationship ? `${person.relationship} ` : ""}{person.name}</span></label>)}
+        <fieldset><legend>אנשים</legend><div className="wall-checkbox-list">
+          {Object.values(people).sort((a, b) => a.name.localeCompare(b.name, "he-IL")).map(person => <label key={person.id}><input type="checkbox" checked={value.people.includes(person.id)} onChange={() => set({ people: toggle(value.people, person.id) })} /><bdi>{person.relationship ? `${person.relationship} ` : ""}{person.name}</bdi></label>)}
         </div></fieldset>
-        <fieldset><legend>Locations</legend><div className="wall-checkbox-list">
-          {[...Object.values(places).sort((a, b) => a.label.localeCompare(b.label)), { id: "unknown", label: "Location unknown" }].map(place => <label key={place.id}><input type="checkbox" checked={value.places.includes(place.id)} onChange={() => set({ places: toggle(value.places, place.id) })} /><span>{place.label}</span></label>)}
+        <fieldset><legend>מקומות</legend><div className="wall-checkbox-list">
+          {[...Object.values(places).sort((a, b) => a.label.localeCompare(b.label, "he-IL")), { id: "unknown", label: "המקום לא ידוע" }].map(place => <label key={place.id}><input type="checkbox" checked={value.places.includes(place.id)} onChange={() => set({ places: toggle(value.places, place.id) })} /><bdi>{place.label}</bdi></label>)}
         </div></fieldset>
       </div>
-      {active && <div className="wall-filter-foot"><button onClick={() => change({ ...emptyFilters })}>Clear filters</button></div>}
+      {active && <div className="wall-filter-foot"><button onClick={() => change({ ...emptyFilters })}>ניקוי הסינון</button></div>}
     </div>}
   </>;
 }

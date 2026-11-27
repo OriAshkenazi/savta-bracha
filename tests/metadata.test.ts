@@ -11,16 +11,16 @@ test("partial dates retain their precision and invalid calendar dates are reject
   assert.deepEqual(dateBounds(month("2024-02")), { from: "2024-02-01", to: "2024-02-29" });
   assert.deepEqual(dateBounds(year("2000")), { from: "2000-01-01", to: "2000-12-31" });
   for (const value of [day("2023-02-29"), month("2024-13"), year("0000"), day("2024-02"), month("2024-2")]) assert.equal(dateBounds(value), null);
-  assert.equal(formatMemoryDate(month("2009-01")), "January 2009");
-  assert.equal(formatMemoryDate({ ...year("2010"), approximate: true }), "Around 2010");
+  assert.equal(formatMemoryDate(month("2009-01")), "ינואר 2009");
+  assert.equal(formatMemoryDate({ ...year("2010"), approximate: true }), "סביב 2010");
 });
 test("age respects birthdays, partial dates, and both lifetime boundaries", () => {
   const birth = "2000-08-22", death = "2020-11-04";
-  assert.equal(ageLabel(day("2002-08-21"), birth, death), "Age 1");
-  assert.equal(ageLabel(day("2002-08-22"), birth, death), "Age 2");
-  assert.equal(ageLabel(month("2002-08"), birth, death), "Ages 1–2");
-  assert.equal(ageLabel(year("2000"), birth, death), "Age 0");
-  assert.equal(ageLabel(year("2020"), birth, death), "Ages 19–20");
+  assert.equal(ageLabel(day("2002-08-21"), birth, death), "בגיל 1");
+  assert.equal(ageLabel(day("2002-08-22"), birth, death), "בגיל 2");
+  assert.equal(ageLabel(month("2002-08"), birth, death), "בגילאי 1–2");
+  assert.equal(ageLabel(year("2000"), birth, death), "בגיל 0");
+  assert.equal(ageLabel(year("2020"), birth, death), "בגילאי 19–20");
   assert.equal(ageLabel(year("2021"), birth, death), "");
   assert.equal(ageLabel(day("1999-01-01"), birth, death), "");
   assert.equal(ageLabel(undefined, birth, death), "");
@@ -55,11 +55,11 @@ test("published metadata has unique IDs and valid people, locations, and dates",
   }
 });
 test("posting dates use the memorial time zone, including daylight-saving boundaries", () => {
-  assert.equal(postedDay("2026-01-01T04:30:00Z"), "2025-12-31");
-  assert.equal(midnightInstant("2026-03-08"), "2026-03-08T05:00:00.000Z");
-  assert.equal(midnightInstant("2026-03-09"), "2026-03-09T04:00:00.000Z");
-  assert.equal(midnightInstant("2026-11-01"), "2026-11-01T04:00:00.000Z");
-  assert.equal(midnightInstant("2026-11-02"), "2026-11-02T05:00:00.000Z");
+  assert.equal(postedDay("2025-12-31T21:30:00Z"), "2025-12-31");
+  assert.equal(midnightInstant("2026-03-27"), "2026-03-26T22:00:00.000Z");
+  assert.equal(midnightInstant("2026-03-28"), "2026-03-27T21:00:00.000Z");
+  assert.equal(midnightInstant("2026-10-25"), "2026-10-24T21:00:00.000Z");
+  assert.equal(midnightInstant("2026-10-26"), "2026-10-25T22:00:00.000Z");
 });
 
 

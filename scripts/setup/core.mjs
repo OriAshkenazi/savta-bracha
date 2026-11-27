@@ -83,7 +83,7 @@ export function validateAnswers(input) {
     (birth && death && birth > death)
   )
     throw new Error("Life dates must be YYYY-MM-DD, or left blank.");
-  const timeZone = input.timeZone || "UTC";
+  const timeZone = input.timeZone || "Asia/Jerusalem";
   try {
     new Intl.DateTimeFormat("en", { timeZone });
   } catch {

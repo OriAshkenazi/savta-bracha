@@ -345,6 +345,8 @@ test("local photo preparation removes metadata and generates only public content
     assert.ok(!publicFiles.join().includes("parent@family.test"));
     assert.ok(!publicFiles.join().includes("Private camera owner"));
     assert.ok(publicFiles[3].includes("&lt;&amp;&gt;"));
+    assert.match(publicFiles[3], /<html lang="he" dir="rtl">/);
+    assert.match(publicFiles[3], /property="og:locale" content="he_IL"/);
     assert.ok(publicFiles[1].includes("2014-10"));
     const secretFile = path.join(root, ".openmemorial/secrets.json");
     await saveJSON(secretFile, { secret: "private" });

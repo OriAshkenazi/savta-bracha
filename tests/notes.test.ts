@@ -35,7 +35,7 @@ before(async () => {
 after(async () => { await runtime?.dispose(); });
 const post = (value: unknown, ip: string = crypto.randomUUID(), origin = "https://wall.example") => runtime.dispatchFetch("https://wall.example/api/notes", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify(value && typeof value === "object" ? { consent: true, policyVersion: "2026-11-07", ...value } : value) });
 const uploadForm = async (form: FormData) => { const request = new Request("https://wall.example/api/notes", { method: "POST", headers: { Origin: "https://wall.example", "CF-Connecting-IP": crypto.randomUUID() }, body: form }); return runtime.dispatchFetch(request.url, { method: "POST", headers: Object.fromEntries(request.headers), body: await request.arrayBuffer() }); };
-const publicNotes = async (query = "") => (await (await runtime.dispatchFetch(`https://wall.example/api/notes${query}`)).json()) as { notes: { id: string; body: string }[]; hasMore: boolean };
+const publicNotes = async (query = "") => (await (await runtime.dispatchFetch(`https://wall.example/api/notes${query}`)).json()) as { notes: { id: string; name: string; body: string }[]; hasMore: boolean };
 const queue = async (jwt = identity, query = "") => runtime.dispatchFetch(`https://wall.example/family/api/notes${query}`, { headers: jwt ? { "Cf-Access-Jwt-Assertion": jwt } : {} });
 const review = (id: string, action: string, version: number, jwt = identity, origin = "https://wall.example") => runtime.dispatchFetch(`https://wall.example/family/api/notes/${id}/review`, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": jwt }, body: JSON.stringify({ action, version }) });
 test("names and messages require content, enforce limits and reject the honeypot", () => {
@@ -50,13 +50,16 @@ test("migration preserves existing published and hidden memories", async () => {
   await db.prepare("DELETE FROM wall_notes WHERE id IN ('legacy-hidden','legacy-visible')").run();
 });
 test("submissions stay private until approved; publishing, hiding and concurrent reviews are audited", async () => {
-  const body = "<script>alert('x')</script>\nA treasured memory.";
-  const response = await post({ name: "Family", body, token: "valid-private", status: "approved", reviewedBy: "intruder" });
+  const name = "שרה לוי";
+  const body = "<script>alert('x')</script>\nאני זוכרת את הטיול ל־London בשנת 1998.";
+  const response = await post({ name, body, token: "valid-private", status: "approved", reviewedBy: "intruder" });
   assert.equal(response.status, 202); assert.deepEqual(await response.json(), { submitted: true }); assert.equal((await publicNotes()).notes.length, 0);
   const { notes } = await (await queue()).json() as { notes: { id: string; body: string; status: string; version: number }[] };
   const note = notes.find(note => note.body === body)!; assert.ok(note); assert.equal(note.status, "pending");
   const decisions = await Promise.all([review(note.id, "approve", 0), review(note.id, "approve", 0, secondIdentity)]); assert.deepEqual(decisions.map(r => r.status).sort(), [200, 409]);
-  assert.equal((await publicNotes()).notes.find(n => n.id === note.id)?.body, body);
+  const published = (await publicNotes()).notes.find(n => n.id === note.id);
+  assert.equal(published?.name, name);
+  assert.equal(published?.body, body);
   assert.equal((await review(note.id, "hide", 1)).status, 200); assert.equal((await publicNotes()).notes.length, 0);
   assert.equal((await review(note.id, "approve", 2, secondIdentity)).status, 200);
   const db = await runtime.getD1Database("NOTES"); const history = await db.prepare("SELECT action,reviewer FROM wall_note_reviews WHERE note_id = ? ORDER BY created_at").bind(note.id).all<{ action: string; reviewer: string }>();
@@ -110,7 +113,7 @@ test("posting is rate limited and pagination includes only approved memories", a
   const first = await publicNotes(); const second = await publicNotes("?page=1"); assert.equal(first.notes.length, 30); assert.equal(first.hasMore, true); assert.equal(second.hasMore, false); assert.equal(new Set([...first.notes, ...second.notes].map(n => n.id)).size, 35);
 });
 test("date filtering happens before pagination and uses the memorial time zone", async () => {
-  const db = await runtime.getD1Database("NOTES"); await db.batch([db.prepare("INSERT INTO wall_notes(id,name,body,created_at,status) VALUES(?,?,?,?,?)").bind("boundary-one", "Family", "December note", "2026-01-01T04:30:00.000Z", "approved"), db.prepare("INSERT INTO wall_notes(id,name,body,created_at,status) VALUES(?,?,?,?,?)").bind("boundary-two", "Family", "January note", "2026-01-01T05:01:00.000Z", "approved")]);
+  const db = await runtime.getD1Database("NOTES"); await db.batch([db.prepare("INSERT INTO wall_notes(id,name,body,created_at,status) VALUES(?,?,?,?,?)").bind("boundary-one", "Family", "December note", "2025-12-31T21:30:00.000Z", "approved"), db.prepare("INSERT INTO wall_notes(id,name,body,created_at,status) VALUES(?,?,?,?,?)").bind("boundary-two", "Family", "January note", "2025-12-31T22:01:00.000Z", "approved")]);
   assert.deepEqual((await publicNotes("?year=2025")).notes.map(n => n.id), ["boundary-one"]); assert.deepEqual((await publicNotes("?from=2026-01-01&to=2026-01-01")).notes.map(n => n.id), ["boundary-two"]);
   for (const query of ["year=oops", "from=2026-02-30", "from=2026-02-01&to=2026-01-01", "year=2025&from=2026-01-01"]) assert.equal((await runtime.dispatchFetch(`https://wall.example/api/notes?${query}`)).status, 400);
 });

@@ -5,8 +5,8 @@ import { createExport, escapeHtml, formatDate, initialMemorial, isMemorial, prep
 const textOnly = { ...initialMemorial, portrait: "", photos: [], videos: [] };
 
 test("family dates display without a local timezone shift", () => {
-  assert.equal(formatDate("2000-01-02"), "January 2, 2000");
-  assert.equal(formatDate("2020-03-04"), "March 4, 2020");
+  assert.equal(formatDate("2000-01-02"), "2 בינואר 2000");
+  assert.equal(formatDate("2020-03-04"), "4 במרץ 2020");
   assert.equal(formatDate(""), "");
 });
 
@@ -47,7 +47,8 @@ test("offline export escapes hostile text in names, stories, service and memorie
 test("export contains a portrait, gallery, memories and gathering details without scripts", () => {
   const image = "data:image/png;base64,aGVsbG8=";
   const html = createExport({ ...textOnly, portrait: image, photos: [image], memories: [{ id: "1", author: "Family", text: "Remembered with love." }], service: "Details from the family." });
-  assert.ok(html.includes("Someone you love"));
+  assert.ok(html.includes('<html lang="he" dir="rtl">'));
+  assert.ok(html.includes("אדם יקר"));
   assert.ok(html.includes("Remembered with love."));
   assert.ok(html.includes("Details from the family."));
   assert.equal(html.match(/<img /g)?.length, 2);
